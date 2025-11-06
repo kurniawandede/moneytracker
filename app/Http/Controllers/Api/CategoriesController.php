@@ -57,4 +57,106 @@ class CategoriesController extends Controller
         ], 201);
     }
 
+    /**
+ * Display the specified resource.
+ */
+public function show(string $id)
+{
+    $category = Categories::find($id);
+    
+    if (!$category) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Category not found'
+        ], 404);
+    }
+    
+    return response()->json([
+        'success' => true,
+        'message' => 'Category retrieved successfully',
+        'data' => $category
+    ], 200);
+}
+
+/**
+ * Update the specified resource in storage.
+ */
+public function update(Request $request, string $id)
+{
+    // Validasi
+    $validator = Validator::make(
+        $request->all(),
+        [
+            'name_categori' => 'sometimes|required|string|max:255',
+            'type' => 'sometimes|required|in:income,expense',
+        ]
+    );
+
+    if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Validation failed',
+            'errors' => $validator->errors()
+        ], 422);
+    }
+
+    // Cari category
+    $category = Categories::find($id);
+    
+    if (!$category) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Category not found'
+        ], 404);
+    }
+    
+    // Update data
+    if ($request->has('name_categori')) {
+        $category->name_categori = $request->name_categori;
+    }
+    if ($request->has('type')) {
+        $category->type = $request->type;
+    }
+    
+    $category->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Category updated successfully',
+        'data' => $category
+    ], 200);
+}
+
+/**
+ * Remove the specified resource from storage.
+ */
+public function destroy(string $id)
+{
+    $category = Categories::find($id);
+    
+    if (!$category) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Category not found'
+        ], 404);
+    }
+    
+    // Cek apakah category masih digunakan di transaksi
+    $hasTransactions = $category->transactions()->exists();
+    
+    if ($hasTransactions) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Cannot delete category. It is still being used in transactions.'
+        ], 409); // 409 Conflict
+    }
+    
+    $category->delete();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Category deleted successfully'
+    ], 200);
+}
+
 }

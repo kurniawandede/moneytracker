@@ -7,12 +7,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class Categories extends Model
 {
-    /** @use HasFactory<\Database\Factories\CategoriesFactory> */
     use HasFactory;
-     protected $table = 'categories';
+    protected $table = 'categories';
     
     protected $fillable = [
         'name_categori',
         'type',
     ];
+    
+    // Tambahkan ini:
+    /**
+     * Category has many Transactions
+     * 
+     * Relasi: 1 Category punya banyak Transaction
+     */
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class, 'category_id');
+    }
 }
