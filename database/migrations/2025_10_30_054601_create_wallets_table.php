@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('wallet', function (Blueprint $table) {
             $table->id();
-            $table->string('name_wallet');
-            $table->decimal('no_rekening');
+            $table->string('name_wallet',100);
+            $table->bigInteger('no_rekening');
+            $table->decimal('total_saldo',  15, 2);
             $table->timestamps();
         });
     }

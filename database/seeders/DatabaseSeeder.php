@@ -15,11 +15,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+       
+        $this->call([
+            WalletSeeder::class,        // ← Ini akan panggil WalletFactory
+            CategoriesSeeder::class,    // ← Ini akan panggil CategoriesFactory
+            DashboardSeeder::class,     // ← Ini akan panggil DashboardFactory
+            TransactionSeeder::class, 
         ]);
     }
 }
